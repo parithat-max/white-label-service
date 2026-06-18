@@ -1,0 +1,33 @@
+version: '3'
+
+tasks:
+  build:
+    desc: Build all binaries
+    cmds:
+      - go build -o bin/api ./cmd/api
+
+  run:api:
+    desc: Run API server
+    cmds:
+      - go run ./cmd/api
+
+  test:
+    desc: Run unit tests
+    cmds:
+      - go test -race -count=1 ./...
+
+  lint:
+    desc: Run linter
+    cmds:
+      - golangci-lint run
+
+  fmt:
+    desc: Format code
+    cmds:
+      - go fmt ./...
+      - goimports -w .
+
+  tidy:
+    desc: Tidy go.mod
+    cmds:
+      - go mod tidy

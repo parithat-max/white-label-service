@@ -1,0 +1,14 @@
+bin/
+*.test
+*.out
+.env
+.env.local
+vendor/
+.idea/
+.vscode/
+.DS_Store
+coverage.txt
+coverage.html
+
+# Claude Code session memory (local-only)
+.claude/
