@@ -1,5 +1,9 @@
 version: '3'
 
+env:
+  DB_URL: '{{.DB_URL | default "postgres://admin:***@localhost:5432/white_label?sslmode=disable"}}'
+  MIGRATIONS_DIR: 'migrations/postgres'
+
 tasks:
   build:
     desc: Build all binaries
@@ -15,6 +19,29 @@ tasks:
     desc: Run unit tests
     cmds:
       - go test -race -count=1 ./...
+
+  migrate:up:
+    desc: Apply pending migrations to local Postgres (dev/test only)
+    preconditions:
+      - sh: command -v goose
+        msg: 'goose not installed. Run: go install github.com/pressly/goose/v3/cmd/goose@latest'
+    cmds:
+      - goose -dir $MIGRATIONS_DIR postgres "$DB_URL" up
+
+  migrate:down:
+    desc: Roll back last migration on local Postgres (dev/test only)
+    cmds:
+      - goose -dir $MIGRATIONS_DIR postgres "$DB_URL" down
+
+  migrate:status:
+    desc: Show local migration status
+    cmds:
+      - goose -dir $MIGRATIONS_DIR postgres "$DB_URL" status
+
+  migrate:create:
+    desc: Create a new migration file (use NAME=name)
+    cmds:
+      - goose -dir $MIGRATIONS_DIR create {{.NAME}} sql
 
   lint:
     desc: Run linter
